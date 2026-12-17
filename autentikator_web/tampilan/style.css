@@ -1,0 +1,78 @@
+/* Warna tema terang */
+:root{--bg:#f2f5fa;--kartu:#fff;--teks:#0e1726;--redup:#55627a;--aksen:#1f5bc0;--bahaya:#d93025;--garis:#d3d9e8;color-scheme:light}
+/* Warna tema gelap otomatis mengikuti sistem */
+@media (prefers-color-scheme:dark){:root{--bg:#121a2b;--kartu:#1d2639;--teks:#eef2fa;--redup:#9daac2;--aksen:#4cbcf5;--bahaya:#ff8a80;--garis:#343f57;color-scheme:dark}}
+
+/* Reset box sizing */
+*{box-sizing:border-box}
+/* Gaya dasar halaman */
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.4 Inter,"Segoe UI",system-ui,sans-serif;padding:32px 40px 110px}
+/* Batas lebar konten utama di tengah */
+main{max-width:1100px;margin:auto}
+/* Baris header sejajar */
+header{display:flex;align-items:center;gap:14px}
+/* Ukuran judul utama */
+h1{margin:0;font-size:1.7rem}
+/* Judul di dalam dialog */
+h2{margin:0;font-size:1.2rem;text-align:center}
+/* Kolom pencarian di kanan header */
+#cari{margin-left:auto;width:min(360px,50%)}
+/* Teks pesan status */
+#pesan{min-height:1.4em;margin:12px 0;color:var(--aksen)}
+/* Warna pesan error */
+#pesan.gagal{color:var(--bahaya)}
+
+/* Grid responsif untuk daftar kartu akun */
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px}
+/* Tampilan tiap kartu akun */
+li{display:flex;align-items:center;gap:14px;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:20px 22px;box-shadow:0 3px 8px #0f1e3c14}
+/* Sembunyikan kartu saat difilter pencarian */
+li[hidden]{display:none}
+/* Area teks nama & kode agar membungkus rapi */
+li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+/* Nama layanan dan username bertumpuk */
+li b,li small{display:block}
+/* Warna teks sekunder (username) */
+small{color:var(--redup)}
+/* Timer sisa detik dengan lebar angka tetap */
+.sisa{font-size:1.3rem;color:var(--aksen);font-variant-numeric:tabular-nums}
+/* Warna timer merah saat waktu hampir habis */
+.habis .sisa{color:var(--bahaya)}
+
+/* Gaya dasar tombol dan input */
+button,.tombol,input{font:inherit;color:inherit;background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:11px 14px}
+button,.tombol{cursor:pointer;text-align:center}
+/* Gaya tombol nonaktif */
+button:disabled{opacity:.5;cursor:wait}
+/* Tampilan angka kode OTP besar */
+.kode{border:0;background:none;padding:6px 0 0;font-size:2.2rem;font-weight:700;color:var(--aksen);white-space:nowrap}
+/* Ukuran tombol aksi kecil */
+.salin,.edit,.hapus{padding:9px 11px}
+.hapus{color:var(--bahaya)}
+
+/* Tombol tambah (+) melayang dengan border gradasi */
+#tambah{position:fixed;right:40px;bottom:32px;width:68px;height:68px;font-size:2rem;border:2px solid transparent;border-radius:20px;background:linear-gradient(var(--kartu),var(--kartu)) padding-box,linear-gradient(135deg,#22c3e6,#8b5cf6,#ec4899) border-box}
+/* Posisi popup menu tambah akun */
+#menu{inset:auto 40px 112px auto;margin:0;padding:6px;background:var(--kartu);color:var(--teks);border:1px solid var(--garis);border-radius:12px;box-shadow:0 8px 24px #0003}
+#menu button{display:block;width:100%;border:0;text-align:left}
+
+/* Gaya modal dialog */
+dialog{width:min(420px,92vw);border:1px solid var(--garis);border-radius:18px;background:var(--kartu);color:var(--teks);padding:24px}
+dialog[open],#form,#form-edit{display:grid;gap:10px}
+/* Latar gelap di belakang dialog */
+dialog::backdrop{background:#0009}
+dialog h2{padding:0 36px}
+
+/* Kotak bingkai kamera scan QR */
+.bingkai{position:relative;overflow:hidden;margin:6px auto;width:240px;height:240px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--redup);border:5px solid var(--aksen);border-radius:24px;box-shadow:0 0 18px #4cbcf566}
+/* Video kamera penuh & efek cermin (mirror) */
+.bingkai video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.bingkai video[hidden]{display:none}
+/* Sembunyikan input file asli di balik label tombol */
+.tombol input{position:absolute;opacity:0;width:1px}
+/* Gaya tombol utama, tutup (X), dan bahaya */
+.utama{background:var(--aksen);color:var(--kartu);font-weight:600}
+.silang{position:absolute;top:12px;right:12px;border:0;padding:6px 11px}
+.bahaya{background:var(--bahaya);border-color:var(--bahaya);color:var(--kartu);font-weight:600}
+/* Indikator fokus aksesibilitas */
+:focus-visible,.tombol:focus-within{outline:3px solid var(--aksen);outline-offset:2px}
