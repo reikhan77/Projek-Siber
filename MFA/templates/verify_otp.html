@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Verifikasi OTP — Tahap 2 — LabKeamananSiber{% endblock %}
+
+{% block content %}
+<section class="card card-narrow">
+  <h1>Login — Tahap 2 (MFA)</h1>
+  <p class="subtitle">
+    Masukkan kode TOTP 6 digit dari aplikasi Authenticator untuk akun <strong>{{ username }}</strong>, atau gunakan Backup Code 8 karakter.
+  </p>
+
+  <div class="attempt-pill">
+    Percobaan salah dalam sesi ini: <strong>{{ attempts }} / {{ max_attempts }}</strong>
+  </div>
+
+  <!-- Real-time 30s TOTP Countdown Timer -->
+  <div class="totp-timer-card" aria-live="polite">
+    <div class="totp-timer-header">
+      <span>Jendela Kode TOTP (RFC 6238 · 30 detik)</span>
+      <span id="totp-countdown" class="totp-countdown-val">{{ seconds_remaining }}s</span>
+    </div>
+    <div class="progress-track">
+      <div
+        id="totp-progress-bar"
+        class="progress-fill"
+        style="width: {{ ((seconds_remaining / 30) * 100) | round(1) }}%;"
+      ></div>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('verify_otp') }}">
+    <div class="form-group">
+      <label for="code">Kode OTP (6 digit) atau Backup Code (8 karakter)</label>
+      <input
+        type="text"
+        id="code"
+        name="code"
+        class="input-otp"
+        required
+        maxlength="16"
+        autocomplete="one-time-code"
+        placeholder="123456"
+        autofocus
+      >
+      <span class="hint">
+        Dilindungi Anti-Replay (1 kode per time step) &amp; batas 5 kali percobaan gagal (LOCKED).
+      </span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Verifikasi &amp; Masuk</button>
+  </form>
+
+  <!-- Live Crypto Inspector (Edukasi Kuliah) -->
+  <div class="inspector-panel">
+    <div class="inspector-title">
+      <span>TOTP Inspector (Live Server Time)</span>
+      <span class="badge badge-cyan">T = ⌊Unix / 30⌋</span>
+    </div>
+    <div class="inspector-grid">
+      <div class="inspector-metric">
+        <div class="inspector-label">Unix Timestamp</div>
+        <div id="inspector-unix" class="inspector-value">{{ unix_time }}</div>
+      </div>
+      <div class="inspector-metric">
+        <div class="inspector-label">Time Step (Counter)</div>
+        <div id="inspector-step" class="inspector-value">{{ time_step }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    Bukan akun Anda? <a href="{{ url_for('logout') }}">Batalkan &amp; kembali ke Login</a>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const serverUnix = {{ unix_time | int }};
+    const clientLoadSeconds = Math.floor(Date.now() / 1000);
+    const skew = serverUnix - clientLoadSeconds;
+
+    const countdownEl = document.getElementById("totp-countdown");
+    const progressEl = document.getElementById("totp-progress-bar");
+    const unixEl = document.getElementById("inspector-unix");
+    const stepEl = document.getElementById("inspector-step");
+
+    function updateTotpInspector() {
+      const nowServer = Math.floor(Date.now() / 1000) + skew;
+      const step = Math.floor(nowServer / 30);
+      const remaining = 30 - (nowServer % 30);
+      const pct = (remaining / 30) * 100;
+
+      unixEl.textContent = nowServer;
+      stepEl.textContent = step;
+      countdownEl.textContent = remaining + "s";
+      progressEl.style.width = pct.toFixed(1) + "%";
+
+      const isUrgent = remaining <= 5;
+      countdownEl.classList.toggle("urgent", isUrgent);
+      progressEl.classList.toggle("urgent", isUrgent);
+    }
+
+    updateTotpInspector();
+    setInterval(updateTotpInspector, 1000);
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lab Keamanan Siber — Demo MFA TOTP{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-badge">MFA · RFC 6238</span>
+        <span>LabKeamananSiber</span>
+      </a>
+      <nav class="nav-links">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('register') }}">Registrasi</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <div class="edu-banner">
+    Catatan: Aplikasi ini adalah <strong>simulasi edukasi MFA lokal</strong> (TOTP RFC 6238) untuk mata kuliah Pengantar Keamanan Siber.
+  </div>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Prototipe Lokal Multi-Factor Authentication (TOTP RFC 6238) · Flask + SQLite + PyOTP
+  </footer>
+</body>
+</html>

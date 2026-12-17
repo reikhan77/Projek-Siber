@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Aktivasi MFA (TOTP) — LabKeamananSiber{% endblock %}
+
+{% block content %}
+<section class="card card-medium">
+  <h1>Aktivasi Multi-Factor Authentication</h1>
+  <p class="subtitle">
+    Akun: <strong>{{ username }}</strong> · Issuer: <strong>LabKeamananSiber</strong>
+  </p>
+
+  <div class="mfa-setup-grid">
+    <div class="qr-box">
+      <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code Setup MFA TOTP">
+      <span class="hint">Pindai dengan Google Authenticator / Aegis</span>
+    </div>
+
+    <div>
+      <ol class="step-list">
+        <li>Buka aplikasi Authenticator di ponsel Anda (Google Authenticator, Aegis, atau sejenisnya).</li>
+        <li>Pindai QR Code di samping, atau masukkan <strong>Secret Key</strong> di bawah ini secara manual (tipe: <em>Time-based / TOTP</em>).</li>
+        <li>Masukkan kode 6 digit yang muncul di aplikasi untuk mengaktifkan MFA.</li>
+      </ol>
+
+      <label>Secret Key (Base32 Manual Input):</label>
+      <div class="secret-box">{{ totp_secret }}</div>
+      <span class="hint">
+        Kunci ini merupakan <em>shared secret</em> RFC 6238 yang digunakan untuk menghitung kode 6 digit setiap 30 detik.
+      </span>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('setup_mfa') }}">
+    <div class="form-group">
+      <label for="otp_code">Kode OTP 6 Digit dari Aplikasi Authenticator</label>
+      <input
+        type="text"
+        id="otp_code"
+        name="otp_code"
+        class="input-otp"
+        required
+        maxlength="10"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        placeholder="123456"
+      >
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Verifikasi &amp; Aktifkan MFA</button>
+  </form>
+
+  <div class="form-footer">
+    Ingin membatalkan sesi ini? <a href="{{ url_for('logout') }}">Kembali ke Login</a>
+  </div>
+</section>
+{% endblock %}
