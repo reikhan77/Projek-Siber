@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard — LabKeamananSiber{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="dashboard-header">
+    <div>
+      <h1>Security Operations Dashboard</h1>
+      <p class="subtitle" style="margin-bottom: 0;">
+        Terautentikasi sebagai <strong style="color: var(--cyan);">{{ user['username'] }}</strong>
+        · Anti-Replay Time Step Terakhir:
+        <span class="mono">{{ user['last_totp_step'] if user['last_totp_step'] is not none else '-' }}</span>
+      </p>
+    </div>
+    <form method="POST" action="{{ url_for('logout') }}">
+      <button type="submit" class="btn btn-danger">Logout</button>
+    </form>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Status MFA</div>
+      <div class="stat-value">
+        {% if user['mfa_enabled'] == 1 %}
+          <span class="badge badge-success">MFA Aktif</span>
+        {% else %}
+          <span class="badge badge-failed">Belum Aktif</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Enkripsi Secret</div>
+      <div class="stat-value">
+        <span class="badge badge-cyan">AES-Fernet Aktif</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Sisa Backup Codes</div>
+      <div class="stat-value">
+        {{ unused_backup_codes }} / {{ total_backup_codes }} belum terpakai
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Sesi Aktif</div>
+      <div class="stat-value">
+        <span class="mono" style="color: var(--cyan);">{{ active_session_count }}</span> sesi aktif
+      </div>
+    </div>
+  </div>
+
+  <!-- Manajemen Sesi & Key Rotation -->
+  <div class="section-grid">
+    <div class="subcard">
+      <div class="subcard-header">
+        <h2>Daftar Sesi Aktif</h2>
+        <form method="POST" action="{{ url_for('revoke_sessions') }}">
+          <button type="submit" class="btn btn-warning">Cabut Semua Sesi Lain</button>
+        </form>
+      </div>
+
+      <div class="session-list">
+        {% if active_sessions %}
+          {% for s in active_sessions %}
+            <div class="session-item">
+              <div>
+                <div class="session-ua">{{ s['user_agent'] }}</div>
+                <div class="session-meta">
+                  Dibuat: {{ s['created_at'] }} · Token: {{ s['session_token'][:10] }}…
+                </div>
+              </div>
+              <div>
+                {% if s['session_token'] == current_token %}
+                  <span class="badge badge-success">Sesi Saat Ini</span>
+                {% else %}
+                  <span class="badge badge-cyan">Aktif</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="subtitle" style="margin-bottom: 0;">Tidak ada sesi aktif.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="subcard">
+      <div class="subcard-header">
+        <h2>Reset MFA Secret (Key Rotation)</h2>
+      </div>
+      <p class="subtitle" style="margin-bottom: 0.9rem; font-size: 0.87rem;">
+        Membuat secret TOTP baru (terenkripsi Fernet), menghapus Backup Code lama, mencabut seluruh sesi aktif, dan mewajibkan pemindaian QR Code baru.
+      </p>
+
+      <form method="POST" action="{{ url_for('reset_mfa') }}">
+        <div class="form-group">
+          <label for="confirm_password">Konfirmasi Password Akun</label>
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password Anda untuk konfirmasi"
+          >
+        </div>
+        <button type="submit" class="btn btn-danger btn-block">
+          Rotasi Secret &amp; Setup Ulang MFA
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Audit Log Table -->
+  <h2>Riwayat Aktivitas Login (Audit Log)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Status</th>
+          <th>Metode</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if logs %}
+          {% for log in logs %}
+            <tr>
+              <td class="mono">{{ log['timestamp'] }}</td>
+              <td>
+                {% if log['status'] == 'SUCCESS' %}
+                  <span class="badge badge-success">SUCCESS</span>
+                {% elif log['status'] == 'REPLAY_BLOCKED' %}
+                  <span class="badge badge-replay">REPLAY_BLOCKED</span>
+                {% elif log['status'] == 'LOCKED' %}
+                  <span class="badge badge-locked">LOCKED</span>
+                {% else %}
+                  <span class="badge badge-failed">FAILED</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if log['method'] == 'LOCKED' %}
+                  <span class="badge badge-locked">LOCKED</span>
+                {% else %}
+                  <span class="badge badge-method">{{ log['method'] }}</span>
+                {% endif %}
+              </td>
+              <td>{{ log['detail'] }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4">Belum ada riwayat aktivitas login.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

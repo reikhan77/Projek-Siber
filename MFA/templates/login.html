@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Login Tahap 1 — LabKeamananSiber{% endblock %}
+
+{% block content %}
+<section class="card card-narrow">
+  <h1>Login — Tahap 1</h1>
+  <p class="subtitle">
+    Masukkan username dan password Anda (<em>Knowledge Factor</em>) sebelum verifikasi OTP.
+  </p>
+
+  <form method="POST" action="{{ url_for('login') }}">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        required
+        value="{{ username | default('') }}"
+        autocomplete="username"
+        placeholder="Masukkan username"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        required
+        autocomplete="current-password"
+        placeholder="Masukkan password"
+      >
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Lanjut ke Verifikasi MFA</button>
+  </form>
+
+  <div class="form-footer">
+    Belum memiliki akun? <a href="{{ url_for('register') }}">Daftar sekarang</a>
+  </div>
+</section>
+{% endblock %}
